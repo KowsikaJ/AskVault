@@ -1,4 +1,4 @@
-export type Source = { source: string; page: number };
+export type Source = { source: string; page: number; text?: string | null };
 export type Answer = { id: string; answer: string; sources: Source[] };
 export type Session = { token: string; name: string; role: string };
 export type Chat = { id: string; feedback: Feedback; question: string; answer: string; sources: Source[] };

@@ -19,3 +19,4 @@ secret.properties
 target/
 add_dashboard.py
 add_chat_actions.py
+add_sources_dark.py

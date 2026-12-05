@@ -1,3 +1,5 @@
+import SourceList from "./SourceList";
+import ThemeToggle from "./ThemeToggle";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Dashboard from "./Dashboard";
 import MessageActions from "./MessageActions";
@@ -129,6 +131,7 @@ export default function App({ session, onLogout }: Props) {
         )}
         <div className="user">
           <p>{session.name} ({session.role})</p>
+          <ThemeToggle />
           <button type="button" className="delete" onClick={onLogout}>Log out</button>
         </div>
       </aside>
@@ -147,14 +150,7 @@ export default function App({ session, onLogout }: Props) {
           {messages.map((m, i) => (
             <div key={m.id ? m.role + m.id : i} className={`message ${m.role}`}>
               <p>{m.text}</p>
-              {!!m.sources?.length && (
-                <div className="sources">
-                  <span>Searched:</span>
-                  {m.sources.map((s) => (
-                    <span className="chip" key={`${s.source}-${s.page}`}>{s.source}, page {s.page}</span>
-                  ))}
-                </div>
-              )}
+              {!!m.sources?.length && <SourceList sources={m.sources} />}
               {m.role === "assistant" && m.id && (
                 <MessageActions
                   id={m.id}

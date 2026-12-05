@@ -10,6 +10,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public record ChatRecord(@Id String id, String email, String question, String answer,
                          List<Source> sources, Instant createdAt, long millis, String feedback) {
 
-    public record Source(String source, int page) {
+    public record Source(String source, int page, String text) {
     }
 }

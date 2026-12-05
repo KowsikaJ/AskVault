@@ -126,11 +126,13 @@ def ask(question):
         raise RagError("Upload a document first.")
     docs, metas = rerank(question, docs, metas)
     answer = generate(build_prompt(question, docs, metas)).strip()
-    sources = sorted({(m["source"], m["page"]) for m in metas})
-    if NOT_FOUND in answer:
-        sources = []
+    passages = {}
+    if NOT_FOUND not in answer:
+        for text, m in zip(docs, metas):
+            passages.setdefault((m["source"], m["page"]), []).append(text)
     return {"answer": answer,
-            "sources": [{"source": s, "page": p} for s, p in sources]}
+            "sources": [{"source": s, "page": p, "text": "\n...\n".join(t)}
+                        for (s, p), t in sorted(passages.items())]}
 
 
 def delete_document(name):

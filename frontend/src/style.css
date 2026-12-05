@@ -64,3 +64,21 @@ th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #edf1f3;
 .actions button[aria-pressed="true"] { background: #12736d; border-color: #12736d; }
 .toolbar { display: flex; justify-content: flex-end; padding: 12px 20px 0; }
 .toolbar button { padding: 8px 14px; background: #fff; color: #8c1d1d; border: 1px solid #f3bcbc; }
+
+button.chip { border: 1px solid transparent; font-size: 12px; font-weight: 400; padding: 3px 9px; }
+button.chip[aria-expanded="true"] { border-color: #12736d; }
+.passage { margin: 10px 0 0; padding: 10px 12px; max-height: 220px; overflow-y: auto; border-left: 3px solid #19a39a; background: #f4f6f8; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.user button.theme { background: #ffffff1f; margin-bottom: 8px; }
+
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"] body { background: #0f161b; color: #e4ebef; }
+:root[data-theme="dark"] :is(.message:not(.user):not(.error), .stat, .table, .auth form.card) { background: #1a252c; border-color: #2d3c45; color: #e4ebef; }
+:root[data-theme="dark"] :is(form input, .actions button, .toolbar button) { background: #1a252c; border-color: #3a4a54; color: #e4ebef; }
+:root[data-theme="dark"] .actions button[aria-pressed="true"] { background: #12736d; border-color: #19a39a; }
+:root[data-theme="dark"] .message.error { background: #3a1d1f; border-color: #70373a; color: #ffc9c9; }
+:root[data-theme="dark"] .chip { background: #123c3b; color: #a9e6e0; }
+:root[data-theme="dark"] .passage { background: #11191e; }
+:root[data-theme="dark"] :is(.sources, .stat span, .empty) { color: #a3b4be; }
+:root[data-theme="dark"] :is(th, td) { border-color: #2d3c45; }
+:root[data-theme="dark"] .auth button.link { background: none; color: #6fd3ca; }
+:root[data-theme="dark"] .error { color: #ffb4b4; }
