@@ -1,12 +1,16 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import Dashboard from "./Dashboard";
+import MessageActions from "./MessageActions";
+import { clearHistory, Feedback } from "./api";
 import { askQuestion, deleteDocument, listDocuments, loadHistory, Session, Source, uploadDocument } from "./api";
 
-type Message = { role: "user" | "assistant" | "error"; text: string; sources?: Source[] };
+type Message = { role: "user" | "assistant" | "error"; text: string; sources?: Source[]; id?: string; feedback?: Feedback };
 
 type Props = { session: Session; onLogout: () => void };
 
 export default function App({ session, onLogout }: Props) {
   const isAdmin = session.role === "ADMIN";
+  const [showDashboard, setShowDashboard] = useState(false);
   const [documents, setDocuments] = useState<string[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
@@ -20,8 +24,8 @@ export default function App({ session, onLogout }: Props) {
     loadHistory()
       .then((chats) => {
         const past = chats.flatMap((c): Message[] => [
-          { role: "user", text: c.question },
-          { role: "assistant", text: c.answer, sources: c.sources },
+          { role: "user", text: c.question, id: c.id },
+          { role: "assistant", text: c.answer, sources: c.sources, id: c.id, feedback: c.feedback },
         ]);
         setMessages((current) => [...past, ...current]);
       })
@@ -30,7 +34,7 @@ export default function App({ session, onLogout }: Props) {
 
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, thinking]);
+  }, [messages.length, thinking]);
 
   async function onUpload(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -61,6 +65,16 @@ export default function App({ session, onLogout }: Props) {
     }
   }
 
+  async function onClear() {
+    if (!window.confirm("Clear your whole chat history?")) return;
+    try {
+      await clearHistory();
+      setMessages([]);
+    } catch (e) {
+      setStatus((e as Error).message);
+    }
+  }
+
   async function onAsk(event: FormEvent) {
     event.preventDefault();
     const text = question.trim();
@@ -70,7 +84,11 @@ export default function App({ session, onLogout }: Props) {
     setThinking(true);
     try {
       const result = await askQuestion(text);
-      setMessages((m) => [...m, { role: "assistant", text: result.answer, sources: result.sources }]);
+      setMessages((m) => [
+        ...m.slice(0, -1),
+        { ...m[m.length - 1], id: result.id },
+        { role: "assistant", text: result.answer, sources: result.sources, id: result.id },
+      ]);
     } catch (e) {
       setMessages((m) => [...m, { role: "error", text: (e as Error).message }]);
     } finally {
@@ -89,6 +107,11 @@ export default function App({ session, onLogout }: Props) {
         </label>
         )}
         <p className="status" role="status">{status}</p>
+        {isAdmin && (
+          <button type="button" className="nav" onClick={() => setShowDashboard(!showDashboard)}>
+            {showDashboard ? "Back to chat" : "Admin dashboard"}
+          </button>
+        )}
         <h2>Documents</h2>
         {documents.length === 0 ? (
           <p className="muted">No documents yet.</p>
@@ -111,12 +134,18 @@ export default function App({ session, onLogout }: Props) {
       </aside>
 
       <main>
+        {isAdmin && showDashboard ? <Dashboard /> : <>
+        {messages.length > 0 && (
+          <div className="toolbar">
+            <button type="button" onClick={onClear} disabled={thinking}>Clear history</button>
+          </div>
+        )}
         <section className="messages" aria-live="polite">
           {messages.length === 0 && (
             <p className="empty">Upload a PDF, then ask a question about it.</p>
           )}
           {messages.map((m, i) => (
-            <div key={i} className={`message ${m.role}`}>
+            <div key={m.id ? m.role + m.id : i} className={`message ${m.role}`}>
               <p>{m.text}</p>
               {!!m.sources?.length && (
                 <div className="sources">
@@ -125,6 +154,16 @@ export default function App({ session, onLogout }: Props) {
                     <span className="chip" key={`${s.source}-${s.page}`}>{s.source}, page {s.page}</span>
                   ))}
                 </div>
+              )}
+              {m.role === "assistant" && m.id && (
+                <MessageActions
+                  id={m.id}
+                  text={m.text}
+                  feedback={m.feedback ?? null}
+                  onFeedback={(feedback) =>
+                    setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, feedback } : x)))}
+                  onDelete={() => setMessages((all) => all.filter((x) => x.id !== m.id))}
+                />
               )}
             </div>
           ))}
@@ -143,6 +182,7 @@ export default function App({ session, onLogout }: Props) {
           />
           <button disabled={thinking || !question.trim()}>Ask</button>
         </form>
+        </>}
       </main>
     </div>
   );

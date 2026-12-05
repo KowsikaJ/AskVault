@@ -17,3 +17,5 @@ add_integration.py
 move_logout.py
 secret.properties
 target/
+add_dashboard.py
+add_chat_actions.py

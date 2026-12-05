@@ -1,7 +1,7 @@
 export type Source = { source: string; page: number };
-export type Answer = { answer: string; sources: Source[] };
+export type Answer = { id: string; answer: string; sources: Source[] };
 export type Session = { token: string; name: string; role: string };
-export type Chat = { question: string; answer: string; sources: Source[] };
+export type Chat = { id: string; feedback: Feedback; question: string; answer: string; sources: Source[] };
 
 const KEY = "knowflow-session";
 
@@ -65,3 +65,26 @@ export function uploadDocument(file: File) {
   form.append("file", file);
   return request<{ name: string; chunks: number }>("/api/upload", { method: "POST", body: form });
 }
+
+export type Stats = {
+  users: number;
+  documents: number | null;
+  questions: number;
+  helpful: number;
+  notHelpful: number;
+  averageMillis: number;
+  userList: { name: string; email: string; role: string }[];
+  recent: { email: string; question: string; millis: number; createdAt: string }[];
+};
+export const getStats = () => request<Stats>("/api/admin/stats");
+
+export type Feedback = "UP" | "DOWN" | null;
+export const clearHistory = () => request<{ deleted: number }>("/api/history", { method: "DELETE" });
+export const deleteChat = (id: string) =>
+  request<{ deleted: string }>(`/api/history/${id}`, { method: "DELETE" });
+export const sendFeedback = (id: string, feedback: Feedback) =>
+  request<{ id: string }>(`/api/history/${id}/feedback`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ feedback }),
+  });

@@ -41,6 +41,9 @@ public class AiController {
     public record Answer(String answer, List<ChatRecord.Source> sources) {
     }
 
+    public record AskResponse(String id, String answer, List<ChatRecord.Source> sources) {
+    }
+
     private final RestClient ai;
     private final ChatRepository chats;
 
@@ -71,13 +74,13 @@ public class AiController {
     }
 
     @PostMapping("/ask")
-    public Answer ask(@Valid @RequestBody Question question, @AuthenticationPrincipal Jwt token) {
+    public AskResponse ask(@Valid @RequestBody Question question, @AuthenticationPrincipal Jwt token) {
         long start = System.currentTimeMillis();
         Answer answer = ai.post().uri("/api/ask").contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("question", question.question())).retrieve().body(Answer.class);
-        chats.save(new ChatRecord(null, token.getSubject(), question.question(), answer.answer(),
-                answer.sources(), Instant.now(), System.currentTimeMillis() - start));
-        return answer;
+        ChatRecord saved = chats.save(new ChatRecord(null, token.getSubject(), question.question(), answer.answer(),
+                answer.sources(), Instant.now(), System.currentTimeMillis() - start, null));
+        return new AskResponse(saved.id(), saved.answer(), saved.sources());
     }
 
     @GetMapping("/history")
